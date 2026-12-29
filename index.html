@@ -1,0 +1,1468 @@
+    <title>درزی کا کھاتہ - Tailor App</title>
+    <meta name="theme-color" content="#0f766e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="درزی کھاتہ">
+    <!-- Dynamic Manifest & Apple Touch Icon injected via JS for single-file PWA -->
+    <link id="pwa-manifest" rel="manifest">
+    <link id="apple-touch-icon" rel="apple-touch-icon">
+    <style>
+        /* Clean System Fonts for Urdu & Offline Reliability */
+        :root {
+            --primary: #0f766e;       /* Deep Emerald Teal */
+            --primary-dark: #115e59;
+            --primary-light: #ccfbf1;
+            --accent: #d97706;        /* Warm Gold/Amber */
+            --danger: #dc2626;        /* Red for Delete/Error */
+            --success: #16a34a;       /* Green for Paid/Save */
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #111827;
+            --text-muted: #4b5563;
+            --border: #d1d5db;
+            --radius: 14px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Segoe UI", Tahoma, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            padding-bottom: 90px; /* Space for bottom nav */
+            direction: rtl;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 16px 16px 14px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .header-subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        /* PWA Install Banner & Guide Button */
+        .header-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .install-banner-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #fff;
+            border: 2px solid #fef3c7;
+            border-radius: 30px;
+            padding: 6px 16px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            display: none; /* Shown when beforeinstallprompt fires */
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            animation: bounceIn 0.5s ease;
+        }
+
+        .install-guide-btn {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 30px;
+            padding: 5px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .install-guide-btn:active, .install-banner-btn:active {
+            transform: scale(0.96);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .guide-step {
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            text-align: right;
+            font-size: 0.98rem;
+        }
+
+        .guide-step h4 {
+            color: var(--primary-dark);
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 14px;
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        .view.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid #e5e7eb;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--primary-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="number"],
+        input[type="date"],
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 1.1rem;
+            font-family: inherit;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: #fff;
+            color: var(--text);
+            transition: border-color 0.2s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+        }
+
+        textarea {
+            min-height: 85px;
+            resize: vertical;
+        }
+
+        /* Grid for Measurements */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Voice Mic Button */
+        .mic-btn {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            width: 52px;
+            height: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .mic-btn:active {
+            transform: scale(0.95);
+        }
+
+        .mic-btn.listening {
+            background: var(--danger);
+            color: white;
+            border-color: #b91c1c;
+            animation: pulse 1.2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+        }
+
+        /* Main Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 14px 18px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            font-family: inherit;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.1s, opacity 0.2s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-accent  { background: var(--accent); color: white; }
+        .btn-danger  { background: var(--danger); color: white; }
+        .btn-outline {
+            background: white;
+            color: var(--primary-dark);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.95rem;
+            width: auto;
+            border-radius: 8px;
+        }
+
+        /* Balance Display */
+        .balance-box {
+            background: #fef3c7;
+            border: 2px solid var(--accent);
+            border-radius: 12px;
+            padding: 14px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .balance-box.paid {
+            background: #dcfce7;
+            border-color: var(--success);
+        }
+        .balance-label {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+        .balance-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #b45309;
+            direction: ltr;
+            display: inline-block;
+        }
+        .balance-box.paid .balance-value {
+            color: var(--success);
+        }
+
+        /* Photo Upload & Preview */
+        .photo-upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            background: #f0fdfa;
+            cursor: pointer;
+        }
+        .photo-preview {
+            max-width: 100%;
+            max-height: 220px;
+            border-radius: 10px;
+            margin-top: 12px;
+            display: none;
+            box-shadow: var(--shadow);
+            object-fit: cover;
+        }
+        .photo-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        /* Client List Cards */
+        .client-card {
+            background: white;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .client-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .client-name {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary-dark);
+        }
+
+        .client-phone {
+            font-size: 1rem;
+            color: var(--text-muted);
+            direction: ltr;
+            text-align: right;
+            font-family: Arial, sans-serif;
+        }
+
+        .client-thumb {
+            width: 68px;
+            height: 68px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        .badge-date { background: #e0f2fe; color: #0369a1; }
+        .badge-urgent { background: #fee2e2; color: #b91c1c; }
+        .badge-due { background: #fef3c7; color: #b45309; }
+        .badge-paid { background: #dcfce7; color: #15803d; }
+
+        .measurements-summary {
+            background: #f9fafb;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .client-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            border-top: 1px solid #f3f4f6;
+            padding-top: 10px;
+        }
+
+        /* Summary Banner */
+        .summary-banner {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: white;
+            border-radius: var(--radius);
+            padding: 18px;
+            text-align: center;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+        .summary-banner .amount {
+            font-size: 2.2rem;
+            font-weight: bold;
+            direction: ltr;
+            display: inline-block;
+        }
+
+        /* Backup Section */
+        .backup-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        /* Bottom Navigation Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border-top: 2px solid #e5e7eb;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            z-index: 50;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            padding: 8px 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .nav-item .icon {
+            font-size: 1.4rem;
+            margin-bottom: 2px;
+            line-height: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: #f0fdfa;
+            border-top: 3px solid var(--primary);
+        }
+
+        /* Custom Toast / Message Box (No alert()) */
+        #toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-size: 1.05rem;
+            font-weight: bold;
+            z-index: 100;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+            display: none;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        /* Custom Confirm Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            padding: 16px;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+            font-size: 1.15rem;
+        }
+
+        .speech-status {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 10px 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h1>✂️ درزی کا کھاتہ</h1>
+        <div class="header-subtitle">آسان ناپ، آرڈر اور حساب کتاب</div>
+        <div class="header-actions">
+            <button type="button" id="installAppBtn" class="install-banner-btn" onclick="triggerInstallPrompt()">
+                📲 ایپ انسٹال کریں
+            </button>
+            <button type="button" class="install-guide-btn" onclick="openInstallGuideModal()">
+                ❓ فون پر کیسے انسٹال کریں؟
+            </button>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast"></div>
+
+    <!-- Install Guide Modal (Android & iPhone) -->
+    <div id="installGuideModal" class="modal-overlay" onclick="if(event.target === this) closeInstallGuideModal()">
+        <div class="modal-box" style="max-width: 400px;">
+            <div class="modal-title" style="color: var(--primary-dark);">📲 فون پر ایپ انسٹال کریں</div>
+            <p style="font-size: 0.95rem; color: #374151; margin-bottom: 12px;">
+                اس ایپ کو اپنے فون کی ہوم اسکرین پر شامل کریں تاکہ یہ بغیر انٹرنیٹ کے ایک عام ایپ کی طرح کھلے۔
+            </p>
+
+            <div class="guide-step">
+                <h4>🤖 اینڈرائیڈ فون (Chrome)</h4>
+                <p>1. اوپر دائیں کونے میں <b>تین نقطوں (⋮)</b> پر کلک کریں۔</p>
+                <p>2. <b>"Add to Home screen"</b> یا <b>"Install app"</b> منتخب کریں۔</p>
+                <p>3. <b>"Install"</b> یا <b>"Add"</b> پر کلک کر دیں۔</p>
+            </div>
+
+            <div class="guide-step" style="background: #fef3c7; border-color: #fde68a;">
+                <h4 style="color: #92400e;">🍎 آئی فون (Safari)</h4>
+                <p>1. نیچے درمیان میں <b>Share (⬆️)</b> بٹن پر کلک کریں۔</p>
+                <p>2. تھوڑا نیچے جا کر <b>"Add to Home Screen"</b> منتخب کریں۔</p>
+                <p>3. اوپر دائیں کونے میں <b>"Add"</b> پر کلک کر دیں۔</p>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-primary" onclick="closeInstallGuideModal()">سمجھ گیا</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Modal -->
+    <div id="confirmModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-title" id="confirmTitle">تصدیق کریں</div>
+            <p id="confirmMessage" style="font-size: 1.05rem; color: #374151;"></p>
+            <div class="modal-actions">
+                <button class="btn btn-danger" id="confirmYesBtn">جی ہاں، حذف کریں</button>
+                <button class="btn btn-outline" id="confirmNoBtn">نہیں</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <!-- VIEW 1: ADD / EDIT CLIENT FORM -->
+        <div id="view-form" class="view active">
+            <div id="speechWarning" class="speech-status">
+                آواز سے لکھنے کی سہولت اس براؤزر میں دستیاب نہیں ہے یا انٹرنیٹ بند ہے۔ براہ کرم کی بورڈ استعمال کریں۔
+            </div>
+
+            <form id="clientForm" onsubmit="saveClient(event)">
+                <input type="hidden" id="clientId">
+
+                <!-- Basic Info -->
+                <div class="card">
+                    <div class="card-title">
+                        <span id="formTitleText">نیا گاہک شامل کریں</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="resetForm()" id="cancelEditBtn" style="display:none;">منسوخ کریں</button>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientName">نام *</label>
+                        <div class="input-row">
+                            <input type="text" id="clientName" placeholder="گاہک کا نام لکھیں" required>
+                            <button type="button" class="mic-btn" onclick="startVoice('clientName', this, 'text')" title="بول کر لکھیں">🎤</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientPhone">فون نمبر</label>
+                        <div class="input-row">
+                            <input type="tel" id="clientPhone" placeholder="03001234567" dir="ltr" style="text-align:right;">
+                            <button type="button" class="mic-btn" onclick="startVoice('clientPhone', this, 'number')" title="بول کر لکھیں">🎤</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Measurements -->
+                <div class="card">
+                    <div class="card-title">📏 ناپ (انچ میں)</div>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="mLength">لمبائی</label>
+                            <div class="input-row">
+                                <input type="text" id="mLength" placeholder="مثلاً 40">
+                                <button type="button" class="mic-btn" onclick="startVoice('mLength', this, 'number')">🎤</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mChest">سینہ</label>
+                            <div class="input-row">
+                                <input type="text" id="mChest" placeholder="مثلاً 22">
+                                <button type="button" class="mic-btn" onclick="startVoice('mChest', this, 'number')">🎤</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mWaist">کمر</label>
+                            <div class="input-row">
+                                <input type="text" id="mWaist" placeholder="مثلاً 20">
+                                <button type="button" class="mic-btn" onclick="startVoice('mWaist', this, 'number')">🎤</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mShoulder">تیرا / کندھا</label>
+                            <div class="input-row">
+                                <input type="text" id="mShoulder" placeholder="مثلاً 18">
+                                <button type="button" class="mic-btn" onclick="startVoice('mShoulder', this, 'number')">🎤</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label for="mSleeve">بازو</label>
+                            <div class="input-row">
+                                <input type="text" id="mSleeve" placeholder="مثلاً 24">
+                                <button type="button" class="mic-btn" onclick="startVoice('mSleeve', this, 'number')">🎤</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fabric Photo & Note -->
+                <div class="card">
+                    <div class="card-title">📸 کپڑے کی تصویر اور نوٹ</div>
+
+                    <div class="form-group">
+                        <div class="photo-upload-area" onclick="document.getElementById('fabricPhotoInput').click()">
+                            <div style="font-size: 2rem;">📷</div>
+                            <div style="font-weight: bold; color: var(--primary-dark);">کپڑے کی تصویر لیں یا منتخب کریں</div>
+                            <input type="file" id="fabricPhotoInput" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoUpload(event)">
+                            <img id="photoPreview" class="photo-preview" alt="کپڑے کی تصویر">
+                        </div>
+                        <div class="photo-actions" id="photoActions" style="display:none;">
+                            <button type="button" class="btn btn-danger btn-sm" onclick="removePhoto()">تصویر ہٹائیں</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="clientNote">نوٹ (ڈیزائن / کالر / کٹنگ کی تفصیل)</label>
+                        <div class="input-row" style="align-items: flex-start;">
+                            <textarea id="clientNote" placeholder="مثلاً بین کالر، سیدھا دامن، دو جیبیں..."></textarea>
+                            <button type="button" class="mic-btn" onclick="startVoice('clientNote', this, 'text')" title="بول کر لکھیں">🎤</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Delivery & Payment -->
+                <div class="card">
+                    <div class="card-title">💰 ڈلیوری اور حساب</div>
+
+                    <div class="form-group">
+                        <label for="deliveryDate">ڈلیوری کی تاریخ</label>
+                        <input type="date" id="deliveryDate">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="totalPrice">کل قیمت (روپے)</label>
+                            <input type="number" id="totalPrice" placeholder="0" min="0" oninput="calculateBalance()">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="advancePaid">ایڈوانس (روپے)</label>
+                            <input type="number" id="advancePaid" placeholder="0" min="0" oninput="calculateBalance()">
+                        </div>
+                    </div>
+
+                    <div class="balance-box" id="balanceBox">
+                        <div class="balance-label">بقایا رقم (جو لینی ہے)</div>
+                        <div class="balance-value" id="balanceDisplay">0</div> <span style="font-weight:bold;">روپے</span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success" style="font-size: 1.3rem; padding: 16px;">
+                    💾 ریکارڈ محفوظ کریں
+                </button>
+            </form>
+        </div>
+
+        <!-- VIEW 2: ALL CLIENTS -->
+        <div id="view-clients" class="view">
+            <div class="card" style="padding: 12px;">
+                <div class="input-row">
+                    <input type="text" id="searchInput" placeholder="نام یا فون سے تلاش کریں..." oninput="renderClients()">
+                    <button type="button" class="mic-btn" onclick="startVoice('searchInput', this, 'text')" title="بول کر تلاش کریں">🎤</button>
+                </div>
+            </div>
+
+            <div id="clientsList"></div>
+
+            <!-- Backup & Restore Card -->
+            <div class="card" style="margin-top: 20px; background: #f8fafc;">
+                <div class="card-title">🔄 بیک اپ اور محفوظ ڈیٹا</div>
+                <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 12px;">
+                    اپنے تمام گاہکوں کا ریکارڈ فائل میں محفوظ کریں یا پرانی فائل واپس لوڈ کریں۔
+                </p>
+                <div class="backup-grid">
+                    <button type="button" class="btn btn-primary" onclick="downloadBackup()">
+                        📥 بیک اپ ڈاؤنلوڈ کریں
+                    </button>
+                    <button type="button" class="btn btn-outline" onclick="document.getElementById('restoreInput').click()">
+                        📤 بیک اپ واپس لوڈ کریں
+                    </button>
+                    <input type="file" id="restoreInput" accept=".json,application/json" style="display:none;" onchange="restoreBackup(event)">
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: UPCOMING DELIVERIES -->
+        <div id="view-deliveries" class="view">
+            <div class="card-title" style="padding: 0 4px;">📅 آنے والی ڈلیوریز</div>
+            <div id="deliveriesList"></div>
+        </div>
+
+        <!-- VIEW 4: PENDING BALANCES -->
+        <div id="view-pending" class="view">
+            <div class="summary-banner">
+                <div style="font-size: 1.1rem; margin-bottom: 4px;">کل بقایا جات (وصول طلب رقم)</div>
+                <div class="amount" id="totalPendingAmount">0</div> <span style="font-size:1.2rem; font-weight:bold;">روپے</span>
+            </div>
+            <div id="pendingList"></div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-view="view-form" onclick="switchView('view-form', this)">
+            <span class="icon">➕</span>
+            <span>نیا گاہک</span>
+        </button>
+        <button class="nav-item" data-view="view-clients" onclick="switchView('view-clients', this)">
+            <span class="icon">👥</span>
+            <span>تمام گاہک</span>
+        </button>
+        <button class="nav-item" data-view="view-deliveries" onclick="switchView('view-deliveries', this)">
+            <span class="icon">📅</span>
+            <span>ڈلیوریز</span>
+        </button>
+        <button class="nav-item" data-view="view-pending" onclick="switchView('view-pending', this)">
+            <span class="icon">💰</span>
+            <span>بقایا جات</span>
+        </button>
+    </nav>
+
+    <script>
+        // --- State & Storage ---
+        const STORAGE_KEY = 'urdu_tailor_clients_v1';
+        let clients = [];
+        let currentPhotoDataUrl = '';
+        let activeRecognition = null;
+        let pendingDeleteId = null;
+
+        // Initialize App on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            setupPWAManifestAndIcons();
+            setupInstallPromptListener();
+            loadClients();
+            registerOfflineServiceWorker();
+            renderAll();
+
+            // Set up confirm modal buttons
+            document.getElementById('confirmYesBtn').onclick = () => {
+                if (pendingDeleteId) {
+                    clients = clients.filter(c => c.id !== pendingDeleteId);
+                    saveToStorage();
+                    renderAll();
+                    showToast('ریکارڈ حذف کر دیا گیا');
+                }
+                closeConfirmModal();
+            };
+            document.getElementById('confirmNoBtn').onclick = closeConfirmModal;
+        });
+
+        // Load from localStorage
+        function loadClients() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                clients = raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Failed to load clients', e);
+                clients = [];
+            }
+        }
+
+        // Save to localStorage
+        function saveToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(clients));
+            } catch (e) {
+                showToast('فون کی میموری بھر گئی ہے۔ پرانی تصاویر کم کریں یا بیک اپ لیں۔', 4500);
+                console.error('Storage quota exceeded:', e);
+            }
+        }
+
+        // --- Navigation ---
+        function switchView(viewId, btnEl) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            if (btnEl) {
+                btnEl.classList.add('active');
+            } else {
+                const target = document.querySelector(`.nav-item[data-view="${viewId}"]`);
+                if (target) target.classList.add('active');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            renderAll();
+        }
+
+        // --- Toast & Modal ---
+        let toastTimer;
+        function showToast(msg, duration = 2600) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.style.display = 'none';
+            }, duration);
+        }
+
+        function openConfirmDelete(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('confirmMessage').textContent = `کیا آپ واقعی "${name}" کا ریکارڈ حذف کرنا چاہتے ہیں؟`;
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            pendingDeleteId = null;
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        // --- PWA Installability (Manifest, Icons, Prompt & Guide) ---
+        let deferredInstallPrompt = null;
+
+        function generateAppIconDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Emerald Teal Rounded Background
+            ctx.fillStyle = '#0f766e';
+            const r = Math.round(size * 0.18);
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.arcTo(size, 0, size, size, r);
+            ctx.arcTo(size, size, 0, size, r);
+            ctx.arcTo(0, size, 0, 0, r);
+            ctx.arcTo(0, 0, size, 0, r);
+            ctx.closePath();
+            ctx.fill();
+
+            // Subtle Gold Border
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = Math.max(4, Math.round(size * 0.03));
+            ctx.stroke();
+
+            // Center Scissors Icon
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `${Math.round(size * 0.52)}px Arial, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('✂️', size / 2, size / 2 + Math.round(size * 0.03));
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupPWAManifestAndIcons() {
+            try {
+                const icon192 = generateAppIconDataUrl(192);
+                const icon512 = generateAppIconDataUrl(512);
+
+                // Set iOS Apple Touch Icon
+                const appleIcon = document.getElementById('apple-touch-icon');
+                if (appleIcon) appleIcon.href = icon192;
+
+                // Build Web App Manifest dynamically
+                const manifest = {
+                    name: 'درزی کا کھاتہ - Tailor App',
+                    short_name: 'درزی کھاتہ',
+                    description: 'آسان ناپ، آرڈر اور حساب کتاب کے لیے آف لائن درزی ایپ',
+                    start_url: '.',
+                    display: 'standalone',
+                    dir: 'rtl',
+                    lang: 'ur',
+                    background_color: '#f3f4f6',
+                    theme_color: '#0f766e',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwa-manifest');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                console.warn('Manifest setup failed:', e);
+            }
+        }
+
+        function setupInstallPromptListener() {
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                const btn = document.getElementById('installAppBtn');
+                if (btn) btn.style.display = 'inline-flex';
+            });
+
+            window.addEventListener('appinstalled', () => {
+                deferredInstallPrompt = null;
+                const btn = document.getElementById('installAppBtn');
+                if (btn) btn.style.display = 'none';
+                showToast('ایپ کامیابی سے فون پر انسٹال ہو گئی! 🎉');
+            });
+        }
+
+        async function triggerInstallPrompt() {
+            if (!deferredInstallPrompt) {
+                openInstallGuideModal();
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                showToast('ایپ انسٹال ہو رہی ہے...');
+            }
+            deferredInstallPrompt = null;
+            document.getElementById('installAppBtn').style.display = 'none';
+        }
+
+        function openInstallGuideModal() {
+            document.getElementById('installGuideModal').style.display = 'flex';
+        }
+
+        function closeInstallGuideModal() {
+            document.getElementById('installGuideModal').style.display = 'none';
+        }
+
+        // --- Balance Calculation ---
+        function calculateBalance() {
+            const total = parseFloat(document.getElementById('totalPrice').value) || 0;
+            const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
+            const balance = Math.max(0, total - advance);
+
+            const display = document.getElementById('balanceDisplay');
+            const box = document.getElementById('balanceBox');
+            display.textContent = balance.toLocaleString('en-US');
+
+            if (total > 0 && balance === 0) {
+                box.classList.add('paid');
+            } else {
+                box.classList.remove('paid');
+            }
+            return balance;
+        }
+
+        // --- Photo Upload with Canvas Compression ---
+        function handlePhotoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Resize to max 600px to keep localStorage fast & small
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 600;
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height = Math.round(height * (maxDim / width));
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width = Math.round(width * (maxDim / height));
+                            height = maxDim;
+                        }
+                    }
+
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                    showPhotoPreview(currentPhotoDataUrl);
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showPhotoPreview(dataUrl) {
+            const preview = document.getElementById('photoPreview');
+            const actions = document.getElementById('photoActions');
+            if (dataUrl) {
+                preview.src = dataUrl;
+                preview.style.display = 'inline-block';
+                actions.style.display = 'flex';
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+                actions.style.display = 'none';
+            }
+        }
+
+        function removePhoto() {
+            currentPhotoDataUrl = '';
+            document.getElementById('fabricPhotoInput').value = '';
+            showPhotoPreview('');
+        }
+
+        // --- Urdu Voice Input (Web Speech API) ---
+        function startVoice(fieldId, btnEl, mode = 'text') {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const warningEl = document.getElementById('speechWarning');
+
+            if (!SpeechRecognition) {
+                warningEl.style.display = 'block';
+                showToast('اس براؤزر میں آواز کی سہولت دستیاب نہیں ہے');
+                return;
+            }
+
+            // Stop previous recognition if running
+            if (activeRecognition) {
+                try { activeRecognition.stop(); } catch(e) {}
+            }
+
+            document.querySelectorAll('.mic-btn').forEach(b => b.classList.remove('listening'));
+
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ur-PK';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+            activeRecognition = recognition;
+
+            btnEl.classList.add('listening');
+            showToast('اب اردو میں بولیں...');
+
+            recognition.onresult = (event) => {
+                let transcript = event.results[0][0].transcript.trim();
+                const field = document.getElementById(fieldId);
+
+                if (mode === 'number') {
+                    // Convert spoken digits/spaces cleanly
+                    transcript = transcript.replace(/\s+/g, '');
+                    // Map Urdu/Arabic digits to standard digits if present
+                    const digitMap = {'۰':'0','۱':'1','۲':'2','۳':'3','۴':'4','۵':'5','۶':'6','۷':'7','۸':'8','۹':'9'};
+                    transcript = transcript.replace(/[۰-۹]/g, d => digitMap[d]);
+                }
+
+                if (fieldId === 'clientNote' && field.value.trim() !== '') {
+                    field.value += ' ' + transcript;
+                } else {
+                    field.value = transcript;
+                }
+
+                // Trigger search live if voice used in search box
+                if (fieldId === 'searchInput') {
+                    renderClients();
+                }
+
+                showToast('لکھ لیا گیا: ' + transcript);
+            };
+
+            recognition.onerror = (event) => {
+                console.error('Speech error:', event.error);
+                if (event.error === 'not-allowed') {
+                    showToast('مائیکروفون کی اجازت دیں');
+                } else if (event.error === 'network') {
+                    showToast('آواز سے لکھنے کے لیے انٹرنیٹ درکار ہے');
+                } else {
+                    showToast('آواز واضح نہیں آئی، دوبارہ کوشش کریں');
+                }
+                btnEl.classList.remove('listening');
+            };
+
+            recognition.onend = () => {
+                btnEl.classList.remove('listening');
+                activeRecognition = null;
+            };
+
+            try {
+                recognition.start();
+            } catch (e) {
+                btnEl.classList.remove('listening');
+                showToast('مائیکروفون شروع نہ ہو سکا');
+            }
+        }
+
+        // --- Save / Edit Client ---
+        function saveClient(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('clientId').value;
+            const total = parseFloat(document.getElementById('totalPrice').value) || 0;
+            const advance = parseFloat(document.getElementById('advancePaid').value) || 0;
+            const balance = Math.max(0, total - advance);
+
+            const record = {
+                id: id || 'c_' + Date.now(),
+                name: document.getElementById('clientName').value.trim(),
+                phone: document.getElementById('clientPhone').value.trim(),
+                length: document.getElementById('mLength').value.trim(),
+                chest: document.getElementById('mChest').value.trim(),
+                waist: document.getElementById('mWaist').value.trim(),
+                shoulder: document.getElementById('mShoulder').value.trim(),
+                sleeve: document.getElementById('mSleeve').value.trim(),
+                photo: currentPhotoDataUrl,
+                note: document.getElementById('clientNote').value.trim(),
+                deliveryDate: document.getElementById('deliveryDate').value,
+                total: total,
+                advance: advance,
+                balance: balance,
+                updatedAt: new Date().toISOString()
+            };
+
+            if (id) {
+                const index = clients.findIndex(c => c.id === id);
+                if (index !== -1) clients[index] = record;
+                showToast('ریکارڈ اپ ڈیٹ ہو گیا ✅');
+            } else {
+                clients.unshift(record);
+                showToast('نیا گاہک محفوظ ہو گیا ✅');
+            }
+
+            saveToStorage();
+            resetForm();
+            switchView('view-clients');
+        }
+
+        function editClient(id) {
+            const c = clients.find(item => item.id === id);
+            if (!c) return;
+
+            document.getElementById('clientId').value = c.id;
+            document.getElementById('clientName').value = c.name || '';
+            document.getElementById('clientPhone').value = c.phone || '';
+            document.getElementById('mLength').value = c.length || '';
+            document.getElementById('mChest').value = c.chest || '';
+            document.getElementById('mWaist').value = c.waist || '';
+            document.getElementById('mShoulder').value = c.shoulder || '';
+            document.getElementById('mSleeve').value = c.sleeve || '';
+            document.getElementById('clientNote').value = c.note || '';
+            document.getElementById('deliveryDate').value = c.deliveryDate || '';
+            document.getElementById('totalPrice').value = c.total || '';
+            document.getElementById('advancePaid').value = c.advance || '';
+
+            currentPhotoDataUrl = c.photo || '';
+            showPhotoPreview(currentPhotoDataUrl);
+            calculateBalance();
+
+            document.getElementById('formTitleText').textContent = 'گاہک کی معلومات تبدیل کریں';
+            document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+            switchView('view-form');
+        }
+
+        function resetForm() {
+            document.getElementById('clientForm').reset();
+            document.getElementById('clientId').value = '';
+            currentPhotoDataUrl = '';
+            showPhotoPreview('');
+            calculateBalance();
+            document.getElementById('formTitleText').textContent = 'نیا گاہک شامل کریں';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+        }
+
+        function markAsPaid(id) {
+            const c = clients.find(item => item.id === id);
+            if (!c) return;
+            c.advance = c.total;
+            c.balance = 0;
+            saveToStorage();
+            renderAll();
+            showToast(`${c.name} کا حساب مکمل ہو گیا ✅`);
+        }
+
+        // --- Rendering Functions ---
+        function renderAll() {
+            renderClients();
+            renderDeliveries();
+            renderPending();
+        }
+
+        function buildClientCardHTML(c) {
+            const balance = Math.max(0, (parseFloat(c.total) || 0) - (parseFloat(c.advance) || 0));
+            const isPaid = balance === 0;
+            const dateBadge = c.deliveryDate ? `<span class="badge badge-date">📅 ${formatUrduDate(c.deliveryDate)}</span>` : '';
+            const payBadge = isPaid
+                ? `<span class="badge badge-paid">حساب مکمل</span>`
+                : `<span class="badge badge-due">بقایا: ${balance.toLocaleString('en-US')} روپے</span>`;
+
+            const thumbHTML = c.photo ? `<img src="${c.photo}" class="client-thumb" alt="کپڑا">` : '';
+
+            const measurements = [];
+            if (c.length) measurements.push(`<span><b>لمبائی:</b> ${escapeHtml(c.length)}</span>`);
+            if (c.chest) measurements.push(`<span><b>سینہ:</b> ${escapeHtml(c.chest)}</span>`);
+            if (c.waist) measurements.push(`<span><b>کمر:</b> ${escapeHtml(c.waist)}</span>`);
+            if (c.shoulder) measurements.push(`<span><b>تیرا:</b> ${escapeHtml(c.shoulder)}</span>`);
+            if (c.sleeve) measurements.push(`<span><b>بازو:</b> ${escapeHtml(c.sleeve)}</span>`);
+
+            return `
+                <div class="client-card">
+                    <div class="client-header">
+                        <div style="flex:1;">
+                            <div class="client-name">${escapeHtml(c.name)}</div>
+                            ${c.phone ? `<div class="client-phone">📞 <a href="tel:${escapeHtml(c.phone)}" style="color:inherit;text-decoration:none;">${escapeHtml(c.phone)}</a></div>` : ''}
+                            <div style="margin-top:6px; display:flex; flex-wrap:wrap; gap:6px;">
+                                ${dateBadge}
+                                ${payBadge}
+                            </div>
+                        </div>
+                        ${thumbHTML}
+                    </div>
+
+                    ${measurements.length ? `<div class="measurements-summary">${measurements.join('')}</div>` : ''}
+                    ${c.note ? `<div style="font-size:0.95rem; color:#374151;"><b>نوٹ:</b> ${escapeHtml(c.note)}</div>` : ''}
+
+                    <div class="client-actions">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="editClient('${c.id}')">✏️ تبدیل کریں</button>
+                        ${!isPaid ? `<button type="button" class="btn btn-success btn-sm" onclick="markAsPaid('${c.id}')">✅ وصول ہو گیا</button>` : ''}
+                        <button type="button" class="btn btn-danger btn-sm" onclick="openConfirmDelete('${c.id}', '${escapeJs(c.name)}')">🗑️ حذف</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderClients() {
+            const container = document.getElementById('clientsList');
+            const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+            const filtered = clients.filter(c => {
+                if (!query) return true;
+                return (c.name && c.name.toLowerCase().includes(query)) ||
+                       (c.phone && c.phone.toLowerCase().includes(query));
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="empty-state">کوئی گاہک نہیں ملا۔ نیا گاہک شامل کریں!</div>`;
+                return;
+            }
+            container.innerHTML = filtered.map(buildClientCardHTML).join('');
+        }
+
+        function renderDeliveries() {
+            const container = document.getElementById('deliveriesList');
+            const withDates = clients
+                .filter(c => c.deliveryDate)
+                .sort((a, b) => new Date(a.deliveryDate) - new Date(b.deliveryDate));
+
+            if (withDates.length === 0) {
+                container.innerHTML = `<div class="empty-state">ابھی کوئی ڈلیوری کی تاریخ درج نہیں کی گئی۔</div>`;
+                return;
+            }
+            container.innerHTML = withDates.map(buildClientCardHTML).join('');
+        }
+
+        function renderPending() {
+            const container = document.getElementById('pendingList');
+            let totalDue = 0;
+
+            const owing = clients.filter(c => {
+                const bal = Math.max(0, (parseFloat(c.total) || 0) - (parseFloat(c.advance) || 0));
+                if (bal > 0) {
+                    totalDue += bal;
+                    return true;
+                }
+                return false;
+            });
+
+            document.getElementById('totalPendingAmount').textContent = totalDue.toLocaleString('en-US');
+
+            if (owing.length === 0) {
+                container.innerHTML = `<div class="empty-state">🎉 ماشاءاللہ! کسی گاہک کے پیسے بقایا نہیں ہیں۔</div>`;
+                return;
+            }
+            container.innerHTML = owing.map(buildClientCardHTML).join('');
+        }
+
+        // --- Backup & Restore ---
+        function downloadBackup() {
+            if (clients.length === 0) {
+                showToast('بیک اپ کے لیے کوئی ریکارڈ موجود نہیں ہے');
+                return;
+            }
+            const dataStr = JSON.stringify(clients, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateStr = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `darzi-backup-${dateStr}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('بیک اپ فائل ڈاؤنلوڈ ہو گئی ✅');
+        }
+
+        function restoreBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!Array.isArray(parsed)) {
+                        throw new Error('Invalid format');
+                    }
+                    clients = parsed;
+                    saveToStorage();
+                    renderAll();
+                    showToast(`کامیابی سے ${clients.length} ریکارڈ واپس لوڈ ہو گئے ✅`);
+                } catch (err) {
+                    showToast('غلط فائل! براہ کرم درست بیک اپ فائل منتخب کریں۔');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- Offline Service Worker (Inline Blob) ---
+        function registerOfflineServiceWorker() {
+            if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+                const swCode = `
+                    const CACHE_NAME = 'darzi-khata-v1';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(self.clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            caches.match(e.request).then((res) => res || fetch(e.request).catch(() => caches.match(e.request)))
+                        );
+                    });
+                `;
+                try {
+                    const blob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(blob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (e) {
+                    // Fail silently on restricted environments
+                }
+            }
+        }
+
+        // --- Helpers ---
+        function formatUrduDate(dateStr) {
+            if (!dateStr) return '';
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${parts[2]}-${parts[1]}-${parts[0]}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function escapeJs(str) {
+            if (!str) return '';
+            return String(str).replace(/'/g, "\\'");
+        }
+    </script>
+</body>
+</html>
